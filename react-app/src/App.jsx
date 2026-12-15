@@ -16,7 +16,7 @@ export default function App() {
         <img src="/images/hero.jpg" alt="Black Harley-Davidson motorcycle at sunset" fetchPriority="high" />
         <div className="hero-shade" /><div className="hero-content">
           <p className="eyebrow">FOR THE LOVE OF THE RIDE</p>
-          <h1 id="hero-title">Life looks better<br />on two wheels.</h1>
+          <h1 id="hero-title">Life looks better testing cd/cd<br />on two wheels.</h1>
           <p>Character. Craft. A little rebellion.<br />Find the motorcycle that moves you.</p>
           <a className="button" href="#collection">Explore the collection <span>↗</span></a>
         </div><div className="hero-note"><span>01 / THE OPEN ROAD</span><span>Built for the way you feel.</span></div>
