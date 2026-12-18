@@ -1,6 +1,6 @@
 # Motohaus: React motorcycle showroom on AWS
 
-Public visitors explore motorcycles and submit name, phone, email and riding interest.
+Public visitors explore motorcycles and submit name, phone and riding interest.
 There is no customer login. After a successful submission, a dialog says:
 **Our agent will call you.** Administrators sign in at `/admin.html` to read enquiries.
 The API verifies Cognito tokens, client ID and administrator group membership.
@@ -12,7 +12,7 @@ The API verifies Cognito tokens, client ID and administrator group membership.
 - API Gateway → Lambda → private standard RDS MySQL with TLS and a Secrets Manager VPC endpoint.
 - Private S3 buckets for React releases, CloudTrail, anonymous analytics and Athena results.
 - Athena/Glue tables and saved queries for daily enquiry and audit analysis.
-- Systems Manager publishes React without SSH. CloudWatch alarms monitor failures/backlogs.
+- Systems Manager publishes React without SSH. CloudWatch alarms monitor failures.
 
 EC2 user data installs applications and starts services. It contains no HTML or React.
 React comes only from `react-app/`, deployed independently after Terraform apply.
@@ -23,7 +23,7 @@ The ALB checks `/health.txt`, so empty infrastructure remains healthy before dep
 ## Start here
 
 1. Read [deployment](docs/deployment.md), especially the existing-state migration notes.
-2. Apply infrastructure using your existing state and AWS CLI credentials.
+2. Build the Lambda package and review the plan. For a live stack, use the staged cutover below.
 3. Edit React as desired; run `./scripts/deploy-react.ps1` from PowerShell.
 4. Invite an administrator as described in [administrator setup](docs/administrator.md).
 5. Open the Terraform `website` output. Customer details appear only in the admin portal.
@@ -43,9 +43,8 @@ npm ci
 npm run build
 npm test
 cd ..
-python scripts/build-lambda.py
-pwsh -NoProfile -File tests/powershell-api.ps1
-pwsh -NoProfile -File tests/powershell-worker.ps1
+python scripts/build-mysql-lambda.py
+python -m unittest discover -s tests -p test_mysql_api.py
 python tests/check_bootstrap.py
 python tests/check_lengths.py
 terraform -chdir=terraform-aws-webpage fmt -check -recursive

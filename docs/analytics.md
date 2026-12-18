@@ -5,11 +5,10 @@ Log validation is enabled. This audits AWS control-plane activity, not browser v
 Data events and website page-view tracking are not enabled.
 Customer form bodies are not deliberately logged.
 
-The separate analytics bucket stores one object per request ID containing only
-request_id, event_date, interest and requests. No name, email or phone is exported.
-Retries overwrite the same object, avoiding duplicate counts for that request ID.
-Use the saved Athena query for daily aggregates by riding style.
-Rows appear after a successful submission and queue processing.
+The existing contacts analytics bucket and Athena query are historical. The new
+contact Lambda emits operation/status counters without identity fields. Use the
+`Motohaus/contact-operations` CloudWatch Logs Insights query for new traffic. New
+submissions go directly to MySQL; the old Athena contact totals will not grow.
 
 Athena workgroup: Terraform output athena_workgroup.
 Glue database: moto_analytics. Tables: contacts and cloudtrail.
