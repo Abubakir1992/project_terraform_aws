@@ -9,8 +9,7 @@ The API verifies Cognito tokens, client ID and administrator group membership.
 
 - VPC, two public subnets, ALB and EC2 Auto Scaling, with CloudFront HTTPS.
 - WAF on CloudFront and the regional REST API, including rate limits.
-- API Gateway → Lambda → encrypted Aurora MySQL through Secrets Manager/Data API.
-- SQS outbox → Lambda → EventBridge → SQS → Lambda → SNS notification.
+- API Gateway → Lambda → private standard RDS MySQL with TLS and a Secrets Manager VPC endpoint.
 - Private S3 buckets for React releases, CloudTrail, anonymous analytics and Athena results.
 - Athena/Glue tables and saved queries for daily enquiry and audit analysis.
 - Systems Manager publishes React without SSH. CloudWatch alarms monitor failures/backlogs.
@@ -18,7 +17,7 @@ The API verifies Cognito tokens, client ID and administrator group membership.
 EC2 user data installs applications and starts services. It contains no HTML or React.
 React comes only from `react-app/`, deployed independently after Terraform apply.
 Terraform now builds and publishes React automatically after a rebuild or frontend/config change.
-New Auto Scaling instances install the current S3 release within five minutes through EventBridge Scheduler and SSM.
+New Auto Scaling instances install the current S3 release via the periodic SSM State Manager association.
 The ALB checks `/health.txt`, so empty infrastructure remains healthy before deployment.
 
 ## Start here
@@ -59,3 +58,9 @@ See [architecture](docs/architecture.md), [analytics](docs/analytics.md),
 Photographs are downloaded into React; attribution and manufacturer references are in
 `react-app/public/credits.html`. Photos illustrate riding styles rather than named models.
 No AWS apply, destroy or deployment is performed by validation.
+
+### RDS MySQL upgrade
+The new contact flow writes directly to MySQL and retains the Cognito-gated admin viewer.
+No email delivery is configured; existing staff sign-in identifiers are unchanged.
+Run `python scripts/build-mysql-lambda.py` before Terraform. For an already-deployed
+stack, follow [the staged MySQL cutover](docs/mysql-cutover.md); do not apply blindly.

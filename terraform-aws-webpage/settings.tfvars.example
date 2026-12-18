@@ -1,4 +1,3 @@
 # Copy to settings.auto.tfvars and keep it private.
-notification_email = "your-email@example.com"
 # website_domain = ""
 # administrator_username = "your-email@example.com" # Terraform sends a Cognito invitation.

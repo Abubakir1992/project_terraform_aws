@@ -18,7 +18,7 @@ export default function People({config,token}){
     <div className="table-scroll"><table><caption>Saved callback requests</caption><thead><tr>
       {["Name","Phone","Email","Interest","Received (UTC)"].map(h=><th key={h}>{h}</th>)}
     </tr></thead><tbody>{people.map(p=><tr key={p.request_id}>
-      <td>{p.name}</td><td>{p.phone}</td><td>{p.email}</td><td>{p.interest}</td><td>{p.created_at}</td>
+      <td>{p.name}</td><td>{p.phone}</td><td>{p.interest}</td><td>{p.created_at}</td>
     </tr>)}</tbody></table></div>
     {!busy&&!error&&!people.length&&<p>No enquiries yet.</p>}
     {cursor&&<button disabled={busy} onClick={()=>load(cursor)}>Load more</button>}</section>;

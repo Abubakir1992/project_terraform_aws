@@ -17,7 +17,7 @@ export default function Contact({ interest, setInterest }) {
       const response = await fetch(`${config.apiUrl}/contact`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: data.get("name"), phone: data.get("phone"),
-          email: data.get("email"), interest, consent: data.get("consent") === "on",
+          interest, consent: data.get("consent") === "on",
           requestId: requestId.current })
       });
       const result = await response.json().catch(() => ({ message: "The service is unavailable. Please try again later." }));
@@ -32,8 +32,7 @@ export default function Contact({ interest, setInterest }) {
     <p className="privacy-note">Your contact details are available only to our authorized administrators.</p></div>
     <form onSubmit={submit}><label>Your name<input name="name" autoComplete="name" maxLength={120} required placeholder="Full name" /></label>
       <div className="form-row"><label>Phone number<input name="phone" type="tel" autoComplete="tel" required maxLength={30}
-        minLength={7} placeholder="+1 555 000 0000" /></label>
-        <label>Email address<input name="email" type="email" autoComplete="email" maxLength={254} required placeholder="you@example.com" /></label></div>
+        minLength={7} placeholder="+1 555 000 0000" /></label></div>
       <label>What moves you?<select value={interest} onChange={e => setInterest(e.target.value)}>{categories.map(c => <option key={c}>{c}</option>)}</select></label>
       <label className="consent"><input name="consent" type="checkbox" required />I agree to be contacted about my motorcycle enquiry.</label>
       {error && <p role="alert" className="error">{error}</p>}

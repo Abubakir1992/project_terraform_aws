@@ -10,16 +10,14 @@ resource "aws_cloudwatch_dashboard" "operations" {
     } },
     { type = "metric", x = 12, y = 0, width = 12, height = 6, properties = {
       title = "Lambda errors", region = "us-east-1", period = 300, stat = "Sum", metrics = [
-        ["AWS/Lambda", "Errors", "FunctionName", aws_lambda_function.personal.function_name],
-        ["AWS/Lambda", "Errors", "FunctionName", aws_lambda_function.worker.function_name]
+        ["AWS/Lambda", "Errors", "FunctionName", aws_lambda_function.personal.function_name]
       ]
     } },
     { type = "metric", x = 0, y = 6, width = 12, height = 6, properties = {
-      title = "Queue backlog and dead letters", region = "us-east-1", period = 300,
-      stat = "Maximum", metrics = [
-        ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", aws_sqs_queue.contacts.name],
-        ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", aws_sqs_queue.outbox.name],
-        ["AWS/SQS", "ApproximateNumberOfMessagesVisible", "QueueName", aws_sqs_queue.dead.name]
+      title = "RDS CPU and connections", region = "us-east-1", period = 300,
+      stat = "Average", metrics = [
+        ["AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", aws_db_instance.personal_mysql.identifier],
+        ["AWS/RDS", "DatabaseConnections", "DBInstanceIdentifier", aws_db_instance.personal_mysql.identifier]
       ]
     } },
     { type = "metric", x = 12, y = 6, width = 12, height = 6, properties = {
@@ -30,4 +28,10 @@ resource "aws_cloudwatch_dashboard" "operations" {
       ]
     } }
   ] })
+}
+
+resource "aws_cloudwatch_query_definition" "contact_operations" {
+  name            = "Motohaus/contact-operations"
+  log_group_names = [aws_cloudwatch_log_group.personal.name]
+  query_string    = "fields operation, status | filter ispresent(operation) | stats count(*) as requests by operation, status, bin(5m)"
 }

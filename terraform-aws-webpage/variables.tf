@@ -9,8 +9,3 @@ variable "aws_secret_key" {
   default   = ""
   sensitive = true
 }
-variable "notification_email" {
-  description = "Optional SNS subscriber; confirm the AWS email after apply. No personal data is sent."
-  type        = string
-  default     = ""
-}

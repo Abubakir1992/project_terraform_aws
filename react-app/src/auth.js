@@ -6,7 +6,7 @@ export async function signIn(c) {
   sessionStorage.setItem("moto-pkce",JSON.stringify({verifier,state}));
   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier));
   location.assign(`${c.authUrl}/oauth2/authorize?${new URLSearchParams({
-    client_id:c.clientId,redirect_uri:c.redirectUri,response_type:"code",scope:"openid email",
+    client_id:c.clientId,redirect_uri:c.redirectUri,response_type:"code",scope:"openid",
     state,code_challenge:encode(new Uint8Array(digest)),code_challenge_method:"S256"})}`);
 }
 export async function callback(c) {

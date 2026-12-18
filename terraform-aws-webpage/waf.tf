@@ -12,21 +12,6 @@ resource "aws_wafv2_web_acl" "protection" {
     sampled_requests_enabled   = false
   }
   rule {
-    name     = "us-only"
-    priority = 0
-    override_action {
-      none {}
-    }
-    statement {
-      rule_group_reference_statement { arn = aws_wafv2_rule_group.us_only[each.key].arn }
-    }
-    visibility_config {
-      cloudwatch_metrics_enabled = true
-      metric_name                = "us-only-${each.key}"
-      sampled_requests_enabled   = false
-    }
-  }
-  rule {
     name     = "common-threats"
     priority = 1
     override_action {
