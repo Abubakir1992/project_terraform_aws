@@ -1,7 +1,12 @@
 resource "aws_cognito_user_pool" "personal" {
-  name                     = "webpage-personal"
-  username_attributes      = ["email"]
-  auto_verified_attributes = ["email"]
+  name                = "webpage-personal"
+  username_attributes = ["email"]
+  account_recovery_setting {
+    recovery_mechanism {
+      name     = "admin_only"
+      priority = 1
+    }
+  }
   admin_create_user_config {
     allow_admin_create_user_only = true
   }

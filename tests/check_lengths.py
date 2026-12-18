@@ -1,6 +1,6 @@
 from pathlib import Path
 root = Path(__file__).resolve().parents[1]
-exclude = {".git", ".terraform", "node_modules", "dist", "__pycache__"}
+exclude = {"build", ".git", ".terraform", "node_modules", "dist", "__pycache__"}
 extensions = {".tf", ".tfvars", ".jsx", ".js", ".mjs", ".py", ".css", ".sh", ".ps1", ".yml", ".html", ".md"}
 failures = []
 for path in root.rglob("*"):

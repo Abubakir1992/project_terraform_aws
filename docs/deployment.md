@@ -2,27 +2,21 @@
 
 Use the existing project folder and existing S3 backend/state.
 Authenticate with AWS CLI credentials or AWS_PROFILE; Terraform no longer needs key inputs.
-Terraform publishes React after initial creation, recreation, or frontend/config changes.
-Automatic publication uses Windows' built-in PowerShell directly, without `pwsh` on PATH.
-The Terraform machine needs Node/npm and AWS CLI on PATH. Lambda tests still use PowerShell 7.
+Terraform does not publish React automatically. Publishing requires Node/npm and AWS CLI.
+The contact API tests use Python.
 
 ```powershell
 cd C:\Users\abubakir\Project_terraform
-python scripts/build-lambda.py
+python scripts/build-mysql-lambda.py
 cd terraform-aws-webpage
 terraform init
 terraform plan -out=moto.tfplan
 terraform apply moto.tfplan
 terraform output -raw website
 cd ..
-# Optional: publish React edits without running Terraform:
+# Only after the verified MySQL cutover gate is explicitly opened:
 .\scripts\deploy-react.ps1
 ```
-
-Your supplied email is in private local notifications.auto.tfvars for SNS and admin setup.
-The private download includes this email-only config; no AWS credentials are included.
-Use settings.tfvars.example only when starting without that local email configuration.
-Confirm the SNS subscription email after apply; notifications contain no customer details.
 
 The owned domain remains abubakir-dev.com in your existing Route 53 zone.
 Set website_domain = "" in private tfvars to use only the CloudFront hostname.
@@ -30,18 +24,20 @@ Certificate validation requires the owned domain to delegate to that hosted zone
 
 ## Existing-state migration
 
-Review the plan: the HTTP API is replaced by a WAF-protected regional REST API.
-Existing Aurora, Cognito, VPC, ALB and CloudFront resource addresses are retained.
-The old people table remains; new enquiries use contact_requests.
-Old customer-login routes are removed. Cognito callback changes to /admin.html.
-EC2 instances roll to install-only user data. Publish React after apply.
-SSH/key resources are removed; use Systems Manager Session Manager.
-Terraform may remove its previously managed local webpage.pem file during apply.
-Do not create a fresh state or copy live state into the downloadable source.
-Read destroy.md: this development configuration skips Aurora final snapshots.
-Verify Aurora engine availability, CloudFront prefix-list quota and service quotas.
+For an existing deployment, follow [the staged MySQL cutover](mysql-cutover.md)
+instead of starting with a full apply. Keep the existing state. Check the plan and
+confirm the old database is retained; the new app reads only the new MySQL writer.
+Do not use workflow dispatch or merge the migration branch before planning the cutover.
 
-## Optional GitHub Actions
+## Manual GitHub Actions release
+
+1. Complete the staged MySQL migration and verify the API with a controlled smoke test.
+2. Set `mysql_frontend_release_approved = true` in private tfvars and review/apply the plan.
+3. On main, run **Deploy React with Systems Manager** and enter `MOTOHAUS-MYSQL-READY`.
+4. The publisher verifies the live Lambda's runtime, handler and MySQL endpoint before upload.
+
+Merging never publishes React automatically. Configure required reviewers on the GitHub
+production environment where supported.
 
 The workflow uses the Terraform-created moto-github-deploy role and GitHub OIDC.
 Trust matches the observed OIDC subject, including immutable owner/repository IDs,

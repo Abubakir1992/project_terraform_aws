@@ -4,7 +4,7 @@ resource "aws_cognito_user_pool_client" "personal" {
   generate_secret                      = false
   allowed_oauth_flows_user_pool_client = true
   allowed_oauth_flows                  = ["code"]
-  allowed_oauth_scopes                 = ["openid", "email"]
+  allowed_oauth_scopes                 = ["openid"]
   supported_identity_providers         = ["COGNITO"]
   callback_urls                        = ["${local.website_origin}/admin.html"]
   logout_urls                          = ["${local.website_origin}/admin.html"]

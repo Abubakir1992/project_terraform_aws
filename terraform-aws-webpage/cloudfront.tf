@@ -51,8 +51,7 @@ resource "aws_cloudfront_distribution" "web" {
   }
   restrictions {
     geo_restriction {
-      restriction_type = "whitelist"
-      locations        = ["US"]
+      restriction_type = "none"
     }
   }
   viewer_certificate {

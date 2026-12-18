@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+bash scripts/check-mysql-release.sh
 config=$(terraform -chdir=terraform-aws-webpage output -json app_config)
 bucket=$(terraform -chdir=terraform-aws-webpage output -raw release_bucket)
 association=$(terraform -chdir=terraform-aws-webpage output -raw release_association)
