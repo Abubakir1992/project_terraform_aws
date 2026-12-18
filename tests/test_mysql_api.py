@@ -1,10 +1,12 @@
 import importlib.util
 import json
 import os
+import sys
 from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).parents[1]/"personal-api"))
 spec=importlib.util.spec_from_file_location("moto",Path(__file__).parents[1]/"personal-api"/"handler.py")
 m=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
