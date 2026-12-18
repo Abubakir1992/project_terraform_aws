@@ -6,16 +6,24 @@ function Invoke-Checked { param([scriptblock]$Command)
 }
 Push-Location "$projectRoot/terraform-aws-webpage"
 try {
-  if ($env:MOTO_RELEASE_BUCKET -and $env:MOTO_RELEASE_ASSOCIATION -and $env:MOTO_APP_CONFIG) {
-    $config = $env:MOTO_APP_CONFIG
-    $bucket = $env:MOTO_RELEASE_BUCKET
-    $association = $env:MOTO_RELEASE_ASSOCIATION
-  } else {
-  $config = terraform output -json app_config
-  if ($LASTEXITCODE -ne 0) { throw 'Apply Terraform before deploying React.' }
-  $bucket = terraform output -raw release_bucket
-  $association = terraform output -raw release_association
+  $expected = terraform output -raw mysql_frontend_release_host 2>$null
+  if ($LASTEXITCODE -ne 0 -or !$expected) {
+    throw 'Release blocked: approve the verified MySQL cutover in Terraform state.'
   }
+  $raw = aws lambda get-function-configuration --region us-east-1 --function-name webpage-personal-api --output json
+  if ($LASTEXITCODE -ne 0) { throw 'Release blocked: could not check the live Lambda.' }
+  $lambda = $raw | ConvertFrom-Json
+  if ($lambda.State -ne 'Active' -or $lambda.LastUpdateStatus -ne 'Successful' -or
+      $lambda.Runtime -ne 'python3.12' -or $lambda.Handler -ne 'handler.handle' -or
+      $lambda.Environment.Variables.DB_HOST -ne $expected) {
+    throw 'Release blocked: the live Lambda does not match the approved MySQL endpoint and handler.'
+  }
+  $config = terraform output -json app_config
+  if ($LASTEXITCODE -ne 0) { throw 'Unable to read app settings.' }
+  $bucket = terraform output -raw release_bucket
+  if ($LASTEXITCODE -ne 0) { throw 'Unable to read release bucket.' }
+  $association = terraform output -raw release_association
+  if ($LASTEXITCODE -ne 0) { throw 'Unable to read release association.' }
 } finally { Pop-Location }
 Push-Location "$projectRoot/react-app"
 try {

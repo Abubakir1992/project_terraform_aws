@@ -20,5 +20,6 @@ jobs:
           terraform_wrapper: false
       - run: terraform fmt -check -recursive && terraform init -backend=false -input=false && terraform validate
         working-directory: terraform-aws-webpage
+      - run: python -m unittest discover -s tests -p 'test_release_gate.py'
       - run: python tests/check_bootstrap.py
       - run: python tests/check_lengths.py

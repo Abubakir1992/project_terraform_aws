@@ -16,7 +16,7 @@ The API verifies Cognito tokens, client ID and administrator group membership.
 
 EC2 user data installs applications and starts services. It contains no HTML or React.
 React comes only from `react-app/`, deployed independently after Terraform apply.
-Terraform now builds and publishes React automatically after a rebuild or frontend/config change.
+React publication is manual and blocked until the live Lambda matches the approved MySQL cutover.
 New Auto Scaling instances install the current S3 release via the periodic SSM State Manager association.
 The ALB checks `/health.txt`, so empty infrastructure remains healthy before deployment.
 
@@ -24,7 +24,7 @@ The ALB checks `/health.txt`, so empty infrastructure remains healthy before dep
 
 1. Read [deployment](docs/deployment.md), especially the existing-state migration notes.
 2. Build the Lambda package and review the plan. For a live stack, use the staged cutover below.
-3. Edit React as desired; run `./scripts/deploy-react.ps1` from PowerShell.
+3. After the cutover smoke test, follow the [manual release instructions](docs/deployment.md).
 4. Invite an administrator as described in [administrator setup](docs/administrator.md).
 5. Open the Terraform `website` output. Customer details appear only in the admin portal.
 

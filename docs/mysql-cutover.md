@@ -26,9 +26,10 @@ constraint; provision a dedicated restricted database user before production use
    not destroyed**, not deletion. Confirm expected removal of the old messaging
    and geographic controls, no unintended Cognito replacement or unrelated
    infrastructure changes, and no accidental bucket/host destruction. Apply the
-   reviewed saved plan, then deploy the new React artifact and test anonymous
-   submit, duplicate request ID, logged-in retrieval, unauthorized denial, and
-   log/metric visibility. Keep the old React artifact and old API version as
+   reviewed saved plan with the front-end release gate still closed. Smoke-test
+   the API directly: anonymous submit, duplicate request ID, authorized read,
+   unauthorized denial and logs. Only then open the explicit Terraform release
+   gate and dispatch the manual deployment; see [deployment](deployment.md). Keep the old React artifact and old API version as
    rollback material; rolling back also requires handling any new writes and
    restoring the old DB state ownership and any removed dependencies.
 5. After a verified observation window, remove the temporary migration access.

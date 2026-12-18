@@ -1,9 +1,11 @@
 name: Deploy React with Systems Manager
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["react-app/**", "scripts/deploy-react.sh", "scripts/archive-react.py"]
+    inputs:
+      confirm:
+        description: "After MySQL cutover smoke tests, type MOTOHAUS-MYSQL-READY"
+        required: true
+        type: string
 permissions:
   contents: read
   id-token: write
@@ -12,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'MOTOHAUS-MYSQL-READY'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
