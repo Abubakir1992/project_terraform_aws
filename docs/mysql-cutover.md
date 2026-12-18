@@ -20,7 +20,8 @@ constraint; provision a dedicated restricted database user before production use
    transferring the `personal_data.contact_requests` table; never copy the dump or
    credentials into Git. Validate row counts, primary keys, timestamps and a
    controlled sample. If the old table does not exist, verify no existing data.
-4. Arrange a short intake freeze or CDC final sync. Build this revision's artifact
+4. Arrange a short intake freeze or CDC final sync. Only after the backup and
+   migration are verified, set `mysql_api_cutover_approved = true` in private tfvars. Build this revision's artifact
    with `python scripts/build-mysql-lambda.py`; run a fresh plan against the same
    state. The two legacy database resources should show **no longer managed,
    not destroyed**, not deletion. Confirm expected removal of the old messaging

@@ -1,5 +1,8 @@
 # Motohaus: React motorcycle showroom on AWS
 
+**Live upgrade:** Do not run a full Terraform apply before backing up and migrating
+Motohaus data and approving the cutover. Follow [the staged runbook](docs/mysql-cutover.md).
+
 Public visitors explore motorcycles and submit name, phone and riding interest.
 There is no customer login. After a successful submission, a dialog says:
 **Our agent will call you.** Administrators sign in at `/admin.html` to read enquiries.
