@@ -32,3 +32,16 @@ class Contact(unittest.TestCase):
         self.assertEqual(r["statusCode"],200)
         self.assertEqual(json.loads(r["body"]),{"people":[],"next_cursor":""})
         self.assertNotIn("email",db.call_args.args[0])
+
+    def test_wrong_group_and_forged_token_fail_closed(self):
+        for group, token, client in (("viewer", "id", "client"), ("administrators", "access", "client"), ("administrators", "id", "other")):
+            event = {"httpMethod": "GET", "path": "/api/people", "requestContext": {"authorizer": {"claims": {
+                "token_use": token, "aud": client, "cognito:groups": group}}}}
+            with patch.dict(os.environ, {"CLIENT_ID": "client"}), patch.object(m, "data_sql") as db:
+                self.assertEqual(m.handle(event, None)["statusCode"], 403)
+                db.assert_not_called()
+
+    def test_unknown_route_does_not_touch_database(self):
+        with patch.object(m, "data_sql") as db:
+            self.assertEqual(m.handle({"httpMethod": "GET", "path": "/random"}, None)["statusCode"], 404)
+            db.assert_not_called()

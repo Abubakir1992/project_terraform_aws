@@ -36,27 +36,37 @@ def authorized(event):
         groups = re.split(r'[\s,\[\]"]+', groups)
     return isinstance(groups, list) and "administrators" in groups and c.get("token_use") == "id" and c.get("aud") == os.environ["CLIENT_ID"]
 
-def handle(event, context):
+def submit(event):
+    lead = parse(event)
+    data_sql("INSERT INTO contact_requests (request_id,name,email,phone,interest) VALUES (%s,%s,'',%s,%s) "
+             "ON DUPLICATE KEY UPDATE request_id=request_id",
+             (lead["requestId"], lead["name"], lead["phone"], lead["interest"]))
+    return respond(202, {"message": "Request saved.", "requestId": lead["requestId"]})
+
+def people(event):
+    if not authorized(event):
+        return respond(403, {"message": "Administrator access required."})
+    cursor = (event.get("queryStringParameters") or {}).get("cursor", "")
+    if not isinstance(cursor, str) or (cursor and str(uuid.UUID(cursor)) != cursor):
+        raise ValueError("Invalid cursor.")
+    rows = data_sql("SELECT request_id,name,phone,interest,"
+                    "DATE_FORMAT(created_at,'%%Y-%%m-%%d %%H:%%i:%%s') AS created_at "
+                    "FROM contact_requests WHERE request_id > %s ORDER BY request_id LIMIT 51", (cursor,))
+    return respond(200, {"people": rows[:50], "next_cursor": rows[49]["request_id"] if len(rows) > 50 else ""})
+
+ROUTES = {("POST", "/api/contact"): ("contact_write", submit), ("GET", "/api/people"): ("contact_read", people)}
+
+def handle(event, _):
+    route = ROUTES.get((event.get("httpMethod"), event.get("path")))
+    if route is None:
+        return respond(404, {"message": "Not found."})
+    operation, dispatch = route
     try:
-        route = event.get("httpMethod"), event.get("path")
-        if route == ("POST", "/api/contact"):
-            v = parse(event)
-            data_sql("INSERT INTO contact_requests (request_id,name,email,phone,interest) VALUES (%s,%s,'',%s,%s) ON DUPLICATE KEY UPDATE request_id=request_id",
-                     (v["requestId"], v["name"], v["phone"], v["interest"]))
-            print(json.dumps({"operation":"contact_write", "status":"success"}))
-            return respond(202, {"message": "Request saved.", "requestId": v["requestId"]})
-        if route == ("GET", "/api/people"):
-            if not authorized(event):
-                return respond(403, {"message": "Administrator access required."})
-            cursor = (event.get("queryStringParameters") or {}).get("cursor", "")
-            if not isinstance(cursor, str) or (cursor and str(uuid.UUID(cursor)) != cursor):
-                raise ValueError("Invalid cursor.")
-            rows = data_sql("SELECT request_id,name,phone,interest,DATE_FORMAT(created_at,'%%Y-%%m-%%d %%H:%%i:%%s') AS created_at FROM contact_requests WHERE request_id > %s ORDER BY request_id LIMIT 51", (cursor,))
-            print(json.dumps({"operation":"contact_read", "status":"success"}))
-            return respond(200, {"people":rows[:50], "next_cursor":rows[49]["request_id"] if len(rows)>50 else ""})
-        return respond(404, {"message":"Not found."})
+        result = dispatch(event)
     except ValueError:
-        return respond(400, {"message":"Invalid request."})
+        result = respond(400, {"message": "Invalid request."})
     except Exception:
-        print(json.dumps({"operation":"contact_api", "status":"error"}))
-        return respond(503, {"message":"Unable to complete your request. Please retry."})
+        result = respond(503, {"message": "Unable to complete your request. Please retry."})
+    code = result["statusCode"]
+    print(json.dumps({"operation": operation, "status": "success" if code < 400 else "error" if code >= 500 else "rejected", "statusCode": code}))
+    return result
