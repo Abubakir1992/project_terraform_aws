@@ -31,7 +31,7 @@ if options.run:
             raise RuntimeError('Build is empty; refusing upload and cleanup')
         aws('s3api', 'put-object', '--bucket', options.bucket, '--key',
             f'{prefix}{options.run}/{archive.name}', '--body', str(archive),
-            '--server-side-encryption', 'AES256', '--content-type', 'application/zip')
+            '--content-type', 'application/zip')
 objects = aws('s3api', 'list-objects-v2', '--bucket', options.bucket,
               '--prefix', prefix).get('Contents', [])
 archives = sorted((item for item in objects if item['Key'].endswith('.zip')),
