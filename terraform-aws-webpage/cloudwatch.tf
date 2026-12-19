@@ -26,6 +26,8 @@ resource "aws_iam_instance_profile" "web" {
 }
 
 resource "aws_cloudwatch_log_group" "web" {
+  kms_key_id = contains(local.moto_kms_scopes, "logs") ? local.moto_kms_arn : null
+  depends_on = [terraform_data.kms_preflight]
   for_each = toset([
     "/terraform-webpage/apache-access",
     "/terraform-webpage/apache-error",

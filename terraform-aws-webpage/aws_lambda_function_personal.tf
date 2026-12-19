@@ -17,6 +17,7 @@ resource "aws_lambda_function" "personal" {
     subnet_ids         = local.mysql_db_subnets
     security_group_ids = [aws_security_group.mysql_api.id]
   }
+  kms_key_arn = contains(local.moto_kms_scopes, "lambda_environment") ? local.moto_kms_arn : null
   environment {
     variables = {
       DB_HOST    = aws_db_instance.personal_mysql.address
@@ -31,5 +32,5 @@ resource "aws_lambda_function" "personal" {
       error_message = "Full Motohaus cutover is blocked. Follow docs/mysql-cutover.md and explicitly approve the verified API switch."
     }
   }
-  depends_on = [aws_iam_role_policy.personal, aws_vpc_endpoint.mysql_secrets, aws_vpc_security_group_ingress_rule.mysql, aws_vpc_security_group_egress_rule.mysql]
+  depends_on = [terraform_data.kms_preflight, aws_iam_role_policy.personal, aws_vpc_endpoint.mysql_secrets, aws_vpc_security_group_ingress_rule.mysql, aws_vpc_security_group_egress_rule.mysql]
 }

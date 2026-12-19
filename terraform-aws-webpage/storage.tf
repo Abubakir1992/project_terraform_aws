@@ -25,10 +25,14 @@ resource "aws_s3_bucket_public_access_block" "private" {
   restrict_public_buckets = true
 }
 resource "aws_s3_bucket_server_side_encryption_configuration" "private" {
-  for_each = local.private_buckets
-  bucket   = each.value
+  for_each   = local.private_buckets
+  bucket     = each.value
+  depends_on = [terraform_data.kms_preflight]
   rule {
-    apply_server_side_encryption_by_default { sse_algorithm = "AES256" }
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = contains(local.moto_kms_scopes, each.key) ? "aws:kms" : "AES256"
+      kms_master_key_id = contains(local.moto_kms_scopes, each.key) ? local.moto_kms_arn : null
+    }
   }
 }
 resource "aws_s3_bucket_policy" "tls" {
