@@ -8,7 +8,6 @@ from core import PATH, ROLES, dispatch
 
 TOKENS = {"Bearer local-fixture-reader": ROLES["GET"], "Bearer local-fixture-writer": ROLES["POST"]}
 
-
 class Memory:
     def __init__(self):
         self.rows = []
@@ -21,7 +20,6 @@ class Memory:
 
     def list(self):
         return self.rows
-
 
 def make_server(port=8765, origins=None):
     allowed = set(origins or ("http://127.0.0.1:8766",))
@@ -46,6 +44,8 @@ def make_server(port=8765, origins=None):
             self.wfile.write(body)
 
         def handle_route(self):
+            if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
+                return self.respond(403, b'{"error":"host"}')
             origin = self.headers.get("Origin")
             if origin and origin not in allowed:
                 return self.respond(403, b'{"error":"origin"}')
@@ -69,7 +69,6 @@ def make_server(port=8765, origins=None):
     server = HTTPServer(("127.0.0.1", port), Handler)
     allowed.add(f"http://127.0.0.1:{server.server_port}")
     return server
-
 
 if __name__ == "__main__":
     make_server().serve_forever()
