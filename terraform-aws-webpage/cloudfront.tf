@@ -1,6 +1,3 @@
-data "aws_cloudfront_cache_policy" "disabled" {
-  name = "Managed-CachingDisabled"
-}
 resource "aws_cloudfront_distribution" "web" {
   enabled             = true
   web_acl_id          = aws_wafv2_web_acl.protection["edge"].arn
@@ -32,6 +29,20 @@ resource "aws_cloudfront_distribution" "web" {
       origin_ssl_protocols   = ["TLSv1.2"]
     }
   }
+  origin {
+    domain_name              = aws_s3_bucket.releases.bucket_regional_domain_name
+    origin_access_control_id = aws_cloudfront_origin_access_control.images.id
+    origin_id                = "release-images"
+    origin_path              = "/site"
+  }
+  ordered_cache_behavior {
+    path_pattern           = "/images/*"
+    target_origin_id       = "release-images"
+    viewer_protocol_policy = "https-only"
+    allowed_methods        = ["GET", "HEAD"]
+    cached_methods         = ["GET", "HEAD"]
+    cache_policy_id        = data.aws_cloudfront_cache_policy.images.id
+  }
   ordered_cache_behavior {
     path_pattern             = "/api/*"
     target_origin_id         = "contact-api"
@@ -61,7 +72,4 @@ resource "aws_cloudfront_distribution" "web" {
     minimum_protocol_version       = local.custom_domain ? "TLSv1.2_2021" : "TLSv1"
   }
   depends_on = [aws_lb_listener.http]
-}
-output "cloudfront_distribution_id" {
-  value = aws_cloudfront_distribution.web.id
 }
