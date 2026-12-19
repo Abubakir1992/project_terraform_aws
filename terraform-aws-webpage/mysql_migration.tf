@@ -43,23 +43,25 @@ resource "aws_vpc_endpoint" "mysql_secrets" {
   security_group_ids  = [aws_security_group.mysql_secrets.id]
 }
 resource "aws_db_instance" "personal_mysql" {
-  identifier                  = "webpage-personal-mysql"
-  engine                      = "mysql"
-  engine_version              = "8.4"
-  instance_class              = "db.t4g.micro"
-  allocated_storage           = 20
-  storage_type                = "gp3"
-  db_name                     = "personal_data"
-  username                    = "app_admin"
-  manage_master_user_password = true
-  storage_encrypted           = true
-  publicly_accessible         = false
-  db_subnet_group_name        = aws_db_subnet_group.personal.name
-  vpc_security_group_ids      = [aws_security_group.mysql_database.id]
-  backup_retention_period     = 7
-  deletion_protection         = true
-  skip_final_snapshot         = false
-  final_snapshot_identifier   = "webpage-personal-mysql-final"
-  copy_tags_to_snapshot       = true
+  identifier                      = "webpage-personal-mysql"
+  engine                          = "mysql"
+  engine_version                  = "8.4"
+  instance_class                  = "db.t4g.micro"
+  allocated_storage               = 20
+  storage_type                    = "gp3"
+  db_name                         = "personal_data"
+  username                        = "app_admin"
+  manage_master_user_password     = true
+  storage_encrypted               = true
+  publicly_accessible             = false
+  db_subnet_group_name            = aws_db_subnet_group.personal.name
+  vpc_security_group_ids          = [aws_security_group.mysql_database.id]
+  backup_retention_period         = 7
+  deletion_protection             = true
+  skip_final_snapshot             = false
+  final_snapshot_identifier       = "webpage-personal-mysql-final"
+  copy_tags_to_snapshot           = true
+  enabled_cloudwatch_logs_exports = ["error"]
+  depends_on                      = [aws_cloudwatch_log_group.mysql_error]
 }
 output "mysql_instance_id" { value = aws_db_instance.personal_mysql.identifier }
