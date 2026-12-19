@@ -1,6 +1,16 @@
 data "aws_cloudfront_cache_policy" "disabled" {
   name = "Managed-CachingDisabled"
 }
+resource "aws_cloudfront_origin_access_control" "images" {
+  name                              = "motohaus-release-images"
+  description                       = "Sign private release-image requests over HTTPS"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
+}
+data "aws_cloudfront_cache_policy" "images" {
+  name = "Managed-CachingOptimized"
+}
 resource "aws_cloudfront_distribution" "web" {
   enabled             = true
   web_acl_id          = aws_wafv2_web_acl.protection["edge"].arn
@@ -31,6 +41,20 @@ resource "aws_cloudfront_distribution" "web" {
       origin_protocol_policy = "https-only"
       origin_ssl_protocols   = ["TLSv1.2"]
     }
+  }
+  origin {
+    domain_name              = aws_s3_bucket.releases.bucket_regional_domain_name
+    origin_access_control_id = aws_cloudfront_origin_access_control.images.id
+    origin_id                = "release-images"
+    origin_path              = "/site"
+  }
+  ordered_cache_behavior {
+    path_pattern           = "/images/*"
+    target_origin_id       = "release-images"
+    viewer_protocol_policy = "https-only"
+    allowed_methods        = ["GET", "HEAD"]
+    cached_methods         = ["GET", "HEAD"]
+    cache_policy_id        = data.aws_cloudfront_cache_policy.images.id
   }
   ordered_cache_behavior {
     path_pattern             = "/api/*"
