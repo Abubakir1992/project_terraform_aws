@@ -34,11 +34,17 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "private" {
 resource "aws_s3_bucket_policy" "tls" {
   for_each = { for k, v in local.private_buckets : k => v if k != "audit" }
   bucket   = each.value
-  policy = jsonencode({ Version = "2012-10-17", Statement = [{
+  policy = jsonencode({ Version = "2012-10-17", Statement = concat([{
     Effect    = "Deny", Principal = "*", Action = "s3:*",
     Resource  = ["arn:aws:s3:::${each.value}", "arn:aws:s3:::${each.value}/*"],
     Condition = { Bool = { "aws:SecureTransport" = "false" } }
-  }] })
+    }], each.key == "releases" ? [{
+    Effect    = "Allow"
+    Principal = { Service = "cloudfront.amazonaws.com" }
+    Action    = "s3:GetObject"
+    Resource  = "${aws_s3_bucket.releases.arn}/site/images/*"
+    Condition = { StringEquals = { "AWS:SourceArn" = aws_cloudfront_distribution.web.arn } }
+  }] : []) })
 }
 resource "aws_s3_bucket_lifecycle_configuration" "results" {
   bucket = aws_s3_bucket.query_results.id
