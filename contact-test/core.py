@@ -5,7 +5,7 @@ import re
 PATH = "/api/test-contacts"
 ROLES = {"GET": "test-contact-reader", "POST": "test-contact-writer"}
 PHONE = re.compile(r"\+1 202 555 01[0-9]{2}")
-EMAIL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}@example\.(?:test|com)", re.I)
+EMAIL = re.compile(r"[A-Za-z0-9][A-Za-z0-9_+-]*(?:\.[A-Za-z0-9_+-]+)*@example\.(?:test|com)", re.I)
 NAME = re.compile(r"[A-Za-z][A-Za-z .'-]{0,47}")
 
 
@@ -27,6 +27,10 @@ def dispatch(method, path, role, body, store):
         for key, regex in [("name", NAME), ("phone", PHONE), ("email", EMAIL)]:
             if not isinstance(obj[key], str) or not regex.fullmatch(obj[key]):
                 raise ValueError()
+        mailbox, domain = obj["email"].rsplit("@", 1)
+        if len(mailbox) > 64:
+            raise ValueError()
+        obj["email"] = f"{mailbox}@{domain.lower()}"
     except (TypeError, ValueError, UnicodeError):
         return 400, {"error": "invalid_fixture"}
     return 201, {"id": store.insert(obj)}
