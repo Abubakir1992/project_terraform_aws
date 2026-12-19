@@ -13,7 +13,7 @@ export default function App() {
         <a href="#story">Our philosophy</a><a className="nav-cta" href="#contact">Contact us ↗</a></nav></header>
     <main>
       <section className="hero" aria-labelledby="hero-title">
-        <img src="/images/hero.jpg" alt="Black Harley-Davidson motorcycle at sunset" fetchPriority="high" />
+        <img src="/images/moto-guzzi.svg" alt="Moto Guzzi motorcycle parked outdoors" fetchPriority="high" />
         <div className="hero-shade" /><div className="hero-content">
           <p className="eyebrow">FOR THE LOVE OF THE RIDE</p>
           <h1 id="hero-title">Life looks better testing cd/cd<br />on two wheels.</h1>
