@@ -9,7 +9,10 @@ resource "aws_iam_role_policy_attachment" "ssm" {
 resource "aws_iam_role_policy" "release" {
   role = aws_iam_role.web.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [
-    { Effect = "Allow", Action = ["s3:ListBucket"], Resource = aws_s3_bucket.releases.arn },
+    {
+      Effect    = "Allow", Action = ["s3:ListBucket"], Resource = aws_s3_bucket.releases.arn,
+      Condition = { StringLike = { "s3:prefix" = ["site/", "site/*"] } }
+    },
     { Effect = "Allow", Action = ["s3:GetObject"], Resource = "${aws_s3_bucket.releases.arn}/site/*" }
   ] })
 }
