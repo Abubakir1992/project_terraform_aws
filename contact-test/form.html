@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motohaus synthetic contact test</title></head>
+<body><main>
+<h1>Motohaus synthetic contact test</h1>
+<p>Local development only. Use fictional data. Nothing is emailed.</p>
+<form id="fixture">
+<label>Name <input name="name" value="Demo Rider" required></label><br>
+<label>Phone <input name="phone" type="tel" value="+1 202 555 0148" required></label><br>
+<label>Email <input name="email" type="email" value="rider@example.test" required></label><br>
+<button>Submit fixture</button></form>
+<p id="status" role="status"></p>
+<script>
+document.querySelector("#fixture").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const status = document.querySelector("#status");
+  try {
+    const response = await fetch("/api/test-contacts", {method:"POST",
+      headers:{"Content-Type":"application/json", Authorization:"Bearer local-fixture-writer"},
+      body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)))});
+    status.textContent = response.status === 201 ? "Fixture saved." : "Fixture rejected.";
+  } catch { status.textContent = "Fixture service unavailable."; }
+});
+</script></main></body></html>
