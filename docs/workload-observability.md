@@ -1,6 +1,11 @@
 # Motohaus workload logs
 
-CloudWatch retains workload logs for 14 days. New SSM agent configuration reads
+The default leaves the existing SSM document/config unchanged. Set
+`enable_moto_workload_collection = true` only after approving the node change.
+The existing SSM association applies the configuration to managed instances on
+its next run; no instance refresh is required. The step installs rsyslog if
+absent and reloads Apache after testing the new config. CloudWatch retains logs
+for 14 days. The opt-in SSM agent configuration reads
 Apache request metadata (HTTP method, status, duration), Apache errors, bootstrap,
 and host syslog/auth/audit files where present. It preserves the historical raw
 Apache access log group, but deliberately does not stream that group to S3.
@@ -20,7 +25,10 @@ optional API metadata. There is no retroactive backfill; the archive stores
 CloudWatch gzip payloads. Retention is 90 days. Normal CloudWatch, Firehose,
 S3 and query charges apply. Check subscription quota before enabling. Do not
 pass credentials to processes on command lines or log them; OS and error logs
-are restricted because they can contain operational/user identifiers.
+and Apache error logs can contain operational/user identifiers or request URIs.
+Restrict log readership to approved operators and do not claim raw error or audit
+streams are free of personal information. The archive uses SSE-S3 by default;
+any customer-managed key integration is a separate approval and compatibility check.
 
 ## Live rollout and verification
 

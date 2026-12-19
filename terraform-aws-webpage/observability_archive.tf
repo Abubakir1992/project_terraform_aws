@@ -2,6 +2,10 @@ variable "enable_moto_workload_archive" {
   description = "Opt in after verifying CloudWatch subscription quota, privacy controls and expected cost."
   type        = bool
   default     = false
+  validation {
+    condition     = !var.enable_moto_workload_archive || var.enable_moto_workload_collection
+    error_message = "Approve Motohaus workload collection before enabling its archive."
+  }
 }
 resource "aws_s3_bucket" "workload_logs" {
   count  = var.enable_moto_workload_archive ? 1 : 0

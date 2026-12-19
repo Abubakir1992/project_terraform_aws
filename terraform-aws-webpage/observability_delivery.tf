@@ -1,13 +1,13 @@
 locals {
   moto_archive_enabled = var.enable_moto_workload_archive ? 1 : 0
-  moto_workload_groups = merge({
-    apache   = aws_cloudwatch_log_group.apache_metadata.name
+  moto_workload_groups = var.enable_moto_workload_collection ? merge({
+    apache   = aws_cloudwatch_log_group.apache_metadata[0].name
     error    = aws_cloudwatch_log_group.web["/terraform-webpage/apache-error"].name
     startup  = aws_cloudwatch_log_group.web["/terraform-webpage/startup"].name
-    os       = aws_cloudwatch_log_group.web_os.name
+    os       = aws_cloudwatch_log_group.web_os[0].name
     lambda   = aws_cloudwatch_log_group.personal.name
-    database = aws_cloudwatch_log_group.mysql_error.name
-  }, var.enable_moto_api_access_logs ? { api = aws_cloudwatch_log_group.api_metadata[0].name } : {})
+    database = aws_cloudwatch_log_group.mysql_error[0].name
+  }, var.enable_moto_api_access_logs ? { api = aws_cloudwatch_log_group.api_metadata[0].name } : {}) : {}
 }
 resource "aws_iam_role" "moto_workload_firehose" {
   count = local.moto_archive_enabled

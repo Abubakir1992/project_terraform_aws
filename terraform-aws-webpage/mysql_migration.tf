@@ -61,7 +61,7 @@ resource "aws_db_instance" "personal_mysql" {
   skip_final_snapshot             = false
   final_snapshot_identifier       = "webpage-personal-mysql-final"
   copy_tags_to_snapshot           = true
-  enabled_cloudwatch_logs_exports = ["error"]
+  enabled_cloudwatch_logs_exports = var.enable_moto_workload_collection ? ["error"] : []
   depends_on                      = [aws_cloudwatch_log_group.mysql_error]
 }
 output "mysql_instance_id" { value = aws_db_instance.personal_mysql.identifier }
