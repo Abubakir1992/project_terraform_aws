@@ -22,8 +22,10 @@ class Contacts(unittest.TestCase):
         self.server.server_close()
         self.thread.join()
 
-    def call(self, method="GET", token=None, body=None, origin="http://127.0.0.1:8766"):
+    def call(self, method="GET", token=None, body=None, origin="http://127.0.0.1:8766", host=None):
         headers = {"Origin": origin, "Content-Type": "application/json"}
+        if host:
+            headers["Host"] = host
         if token:
             headers["Authorization"] = "Bearer " + token
         request = Request(self.url, data=json.dumps(body).encode() if body else None, headers=headers, method=method)
@@ -48,6 +50,7 @@ class Contacts(unittest.TestCase):
 
     def test_rejections(self):
         self.assertEqual(self.call()[0], 401)
+        self.assertEqual(self.call(token="local-fixture-reader", host="not-loopback.example")[0], 403)
         self.assertEqual(self.call(token="local-fixture-writer")[0], 403)
         self.assertEqual(self.call("POST", "local-fixture-reader", self.fixture)[0], 403)
         self.assertEqual(self.call("POST", "local-fixture-writer", dict(self.fixture, phone="+1 202 555 0200"))[0], 400)
