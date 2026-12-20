@@ -43,3 +43,16 @@ No app-level email alerts or geolocation gates are configured in this revision.
 The existing SSM State Manager release association remains; old hourly analytics
 files remain readable in S3/Athena, but this migration does not create new rows in
 the legacy event-derived analytics table.
+
+
+## Contact validation in Bash
+
+The existing contact Lambda still uses the managed Python 3.12 runtime. The
+`handler.handle_bash` entry point decodes the API Gateway JSON and passes
+the contact fields to `personal-api/contact.sh` over standard input. Bash
+checks consent, request ID, phone format and interest before an insert is
+allowed. The thin Python adapter keeps JSON responses and the existing
+parameterized MySQL client with TLS; the admin read route is unchanged.
+The release gate requires the new handler name. Build the ZIP with the
+existing packaging script; no custom runtime, extra AWS service, or AWS
+deployment is needed to run the local tests.

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HOST = "mysql.example.internal"
 
 class ReleaseGate(unittest.TestCase):
-    def check(self, output, runtime="python3.12", handler="handler.handle", host=HOST, state="Active", last_update="Successful"):
+    def check(self, output, runtime="python3.12", handler="handler.handle_bash", host=HOST, state="Active", last_update="Successful"):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             configuration = {"Runtime": runtime, "Handler": handler, "State": state,

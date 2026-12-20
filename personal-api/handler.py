@@ -2,32 +2,41 @@
 import json
 import os
 import re
+import subprocess
+import sys
+from pathlib import Path
 import uuid
 from mysql_store import data_sql
 
 def respond(status, payload):
     return {"statusCode": status, "headers": {"Content-Type": "application/json", "Cache-Control": "no-store"}, "body": json.dumps(payload)}
 
-def parse(event):
+def contact_fields(event):
+    """Decode JSON; Bash validates the contact contract before any DB call."""
     body = event.get("body")
     if event.get("isBase64Encoded") or not isinstance(body, str) or len(body.encode()) > 4096:
         raise ValueError("Invalid request body.")
     value = json.loads(body)
-    if not isinstance(value, dict) or value.get("consent") is not True:
-        raise ValueError("Consent is required.")
-    keys = {"name": 120, "phone": 30, "interest": 40, "requestId": 36}
-    for field, limit in keys.items():
-        v = value.get(field)
-        if not isinstance(v, str) or not 0 < len(v.strip()) <= limit or re.search(r"[\x00-\x1f]", v):
-            raise ValueError("Complete the required fields.")
-        value[field] = v.strip()
-    if str(uuid.UUID(value["requestId"])) != value["requestId"]:
-        raise ValueError("Invalid request ID.")
-    if not re.fullmatch(r"[+()0-9 .-]{7,30}", value["phone"]) or len(re.sub(r"\D","",value["phone"])) < 7:
-        raise ValueError("Enter a valid phone number.")
-    if value["interest"] not in {"All motorcycles", "Sport", "Heritage", "Adventure"}:
-        raise ValueError("Choose a valid interest.")
-    return value
+    if not isinstance(value, dict):
+        raise ValueError("Invalid request body.")
+    fields = []
+    for key, limit in (("requestId", 36), ("name", 120), ("phone", 30), ("interest", 40)):
+        field = value.get(key)
+        if not isinstance(field, str) or re.search(r"[\x00-\x1f]", field):
+            raise ValueError("Invalid contact field.")
+        field = field.strip()
+        if len(field) > limit:
+            raise ValueError("Contact field is too long.")
+        fields.append(field)
+    request = "\0".join(["yes" if value.get("consent") is True else "no", *fields, ""]).encode()
+    shell = os.environ.get("MOTO_TEST_BASH", "bash") if sys.platform == "win32" else "/bin/bash"
+    command = subprocess.run([shell, str(Path(__file__).with_name("contact.sh"))],
+                             input=request, capture_output=True, timeout=3, check=False)
+    if command.returncode == 10:
+        raise ValueError("Invalid contact.")
+    if command.returncode or command.stdout != b"save":
+        raise RuntimeError("Contact validation did not complete.")
+    return fields
 
 def authorized(event):
     c = ((event.get("requestContext") or {}).get("authorizer") or {}).get("claims") or {}
@@ -37,11 +46,11 @@ def authorized(event):
     return isinstance(groups, list) and "administrators" in groups and c.get("token_use") == "id" and c.get("aud") == os.environ["CLIENT_ID"]
 
 def submit(event):
-    lead = parse(event)
+    request_id, name, phone, interest = contact_fields(event)
     data_sql("INSERT INTO contact_requests (request_id,name,email,phone,interest) VALUES (%s,%s,'',%s,%s) "
              "ON DUPLICATE KEY UPDATE request_id=request_id",
-             (lead["requestId"], lead["name"], lead["phone"], lead["interest"]))
-    return respond(202, {"message": "Request saved.", "requestId": lead["requestId"]})
+             (request_id, name, phone, interest))
+    return respond(202, {"message": "Request saved.", "requestId": request_id})
 
 def people(event):
     if not authorized(event):
@@ -56,7 +65,7 @@ def people(event):
 
 ROUTES = {("POST", "/api/contact"): ("contact_write", submit), ("GET", "/api/people"): ("contact_read", people)}
 
-def handle(event, _):
+def handle_bash(event, _):
     route = ROUTES.get((event.get("httpMethod"), event.get("path")))
     if route is None:
         return respond(404, {"message": "Not found."})
