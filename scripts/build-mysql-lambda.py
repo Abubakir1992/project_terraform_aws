@@ -9,7 +9,7 @@ dest = root / "build" / "mysql-lambda"
 dest.mkdir(parents=True, exist_ok=True)
 subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--no-deps", "--no-compile", "--upgrade",
                 "--target", str(dest), "PyMySQL==1.1.2"], check=True)
-for filename in ("handler.py", "mysql_store.py", "contact.sh"):
+for filename in ("handler.py", "mysql_store.py", "contact.sh", "contact_bridge.py"):
     shutil.copy2(root / "personal-api" / filename, dest / filename)
 with urllib.request.urlopen("https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem", timeout=30) as response:
     certs = response.read()

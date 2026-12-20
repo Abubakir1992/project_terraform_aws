@@ -62,7 +62,7 @@ class Contact(unittest.TestCase):
     def test_bash_failure_blocks_writes(self):
         fixture = {"name": "Demo Rider", "phone": "+1 202 555 0148", "interest": "Sport",
                    "consent": True, "requestId": "12345678-1234-4234-8234-123456789012"}
-        with patch.object(m.subprocess, "run", side_effect=OSError), patch.object(m, "data_sql") as db:
+        with patch("contact_bridge.subprocess.run", side_effect=OSError), patch.object(m, "data_sql") as db:
             result = m.handle_bash({"httpMethod": "POST", "path": "/api/contact",
                                     "body": json.dumps(fixture)}, None)
         self.assertEqual(result["statusCode"], 503)
