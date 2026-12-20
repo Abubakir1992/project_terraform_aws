@@ -6,8 +6,8 @@ variable "mysql_api_cutover_approved" {
 resource "aws_lambda_function" "personal" {
   function_name                  = "webpage-personal-api"
   role                           = aws_iam_role.personal.arn
-  runtime                        = "python3.12"
-  handler                        = "handler.handle"
+  runtime                        = "provided.al2023"
+  handler                        = "handle"
   memory_size                    = 512
   filename                       = data.archive_file.personal.output_path
   source_code_hash               = data.archive_file.personal.output_base64sha256

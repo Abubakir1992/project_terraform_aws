@@ -16,6 +16,7 @@ jobs:
           node-version: '22'
       - run: npm ci && npm run build && npm test
         working-directory: react-app
+      - run: python -m unittest discover -s tests -p "test_bash_lambda.py"
       - run: python scripts/build-mysql-lambda.py
       - run: python -m unittest discover -s tests -p 'test_mysql_api.py'
       - uses: hashicorp/setup-terraform@v3
