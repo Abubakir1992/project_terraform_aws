@@ -14,7 +14,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Release blocked: could not check the live Lambda.' }
   $lambda = $raw | ConvertFrom-Json
   if ($lambda.State -ne 'Active' -or $lambda.LastUpdateStatus -ne 'Successful' -or
-      $lambda.Runtime -ne 'python3.12' -or $lambda.Handler -ne 'handler.handle' -or
+      $lambda.Runtime -ne 'python3.12' -or $lambda.Handler -ne 'handler.handle_bash' -or
       $lambda.Environment.Variables.DB_HOST -ne $expected) {
     throw 'Release blocked: the live Lambda does not match the approved MySQL endpoint and handler.'
   }

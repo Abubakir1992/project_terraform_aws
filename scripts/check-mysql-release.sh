@@ -10,7 +10,7 @@ check() {
   if ! aws lambda get-function-configuration --region us-east-1 --function-name webpage-personal-api --output json |
     jq -e --arg host "$expected" '
       .State == "Active" and .LastUpdateStatus == "Successful"
-      and .Runtime == "python3.12" and .Handler == "handler.handle"
+      and .Runtime == "python3.12" and .Handler == "handler.handle_bash"
       and .Environment.Variables.DB_HOST == $host' >/dev/null; then
     echo "Release blocked: live Lambda does not match the approved MySQL endpoint and handler." >&2
     return 1
